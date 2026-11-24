@@ -136,9 +136,8 @@ export declare class ShaderProgram {
 	 * @param {WebGLCanvas} gl
 	 * @param {string} vertexShaderSource
 	 * @param {string} fragmentShaderSource
-	 * @param {string} geometryShaderSource?
 	 */
-	constructor(gl: WebGLCanvas, vertexShaderSource: string, fragmentShaderSource: string, geometryShaderSource?: string);
+	constructor(gl: WebGLCanvas, vertexShaderSource: string, fragmentShaderSource: string);
 	/**
 	 * Reference to the WebGLCanvas.
 	 * @readonly @type {WebGLCanvas}
@@ -154,11 +153,6 @@ export declare class ShaderProgram {
 	 * @private @type {WebGLShader}
 	 */
 	private fragmentShader;
-	/**
-	 * Fragment shader resource object.
-	 * @private @type {WebGLShader}
-	 */
-	private geometryShader;
 	/**
 	 * Shader program resource object.
 	 * @readonly @type {WebGLProgram}
@@ -305,12 +299,12 @@ export declare class VertexBuffer extends Buffer {
 	/**
 	 * Configures a vertex attribute pointer.
 	 * @param {number} attribLocation - Location of the attribute within the shader program.
-	 * @param {number} dataSize - Number of bytes for this attribute.
+	 * @param {number} numElems - Number of elements (of `dataType`) for this attribute.
 	 * @param {WebGLAttribType} dataType - Type of the attribute.
 	 * @param {number} byteOffset - Offset within the buffer to the first value.
 	 * @returns {VertexBuffer}
 	 */
-	attribPointer(attribLocation: number, dataSize: number, dataType: WebGLAttribType, byteOffset?: number): VertexBuffer;
+	attribPointer(attribLocation: number, numElems: number, dataType: WebGLAttribType, byteOffset?: number): VertexBuffer;
 	/**
 	 * Enables the attribute vertex array at the specified location.
 	 * @param {number} attribLocation
@@ -635,10 +629,9 @@ export declare class WebGLCanvas {
 	 * Creates a shader program with the specified vertex and fragment shader source codes.
 	 * @param {string} vertexShaderSource
 	 * @param {string} fragmentShaderSource
-	 * @param {string} geometryShaderSource?
 	 * @returns {ShaderProgram}
 	 */
-	createShaderProgram(vertexShaderSource: string, fragmentShaderSource: string, geometryShaderSource?: string): ShaderProgram;
+	createShaderProgram(vertexShaderSource: string, fragmentShaderSource: string): ShaderProgram;
 	/**
 	 * Creates a new vertex array object.
 	 * @returns {VertexArray}

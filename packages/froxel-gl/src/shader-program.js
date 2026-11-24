@@ -26,12 +26,6 @@ export default class ShaderProgram
     fragmentShader;
 
     /**
-     * Fragment shader resource object.
-     * @private @type {WebGLShader}
-     */
-    geometryShader;
-
-    /**
      * Shader program resource object.
      * @readonly @type {WebGLProgram}
      */
@@ -48,9 +42,8 @@ export default class ShaderProgram
      * @param {WebGLCanvas} gl
      * @param {string} vertexShaderSource
      * @param {string} fragmentShaderSource
-     * @param {string} geometryShaderSource?
      */
-    constructor (gl, vertexShaderSource, fragmentShaderSource, geometryShaderSource=null)
+    constructor (gl, vertexShaderSource, fragmentShaderSource)
     {
         this.gl = gl;
 
@@ -71,26 +64,10 @@ export default class ShaderProgram
         gl.compileShader(this.fragmentShader);
 
         /* *** */
-        if (geometryShaderSource !== null)
-        {
-            if (!geometryShaderSource.startsWith('#version'))
-                geometryShaderSource = '#version 300 es\nprecision highp float;\n' + geometryShaderSource;
-
-            this.geometryShader = gl.createShader(gl.GEOMETRY_SHADER);
-            gl.shaderSource(this.geometryShader, geometryShaderSource);
-            gl.compileShader(this.geometryShader);
-        }
-        else
-            this.geometryShader = null;
-
-        /* *** */
         this.program = gl.createProgram();
 
         gl.attachShader(this.program, this.vertexShader);
         gl.attachShader(this.program, this.fragmentShader);
-
-        if (this.geometryShader)
-            gl.attachShader(this.program, this.geometryShader);
 
         this.cache = { u: { }, b: { }, a: { } };
         this.linkProgram();
@@ -143,20 +120,17 @@ export default class ShaderProgram
             this.gl.deleteShader(this.vertexShader)
             this.gl.deleteShader(this.fragmentShader)
 
-            if (this.geometryShader)
-                this.gl.deleteShader(this.geometryShader);
-
             return this;
         }
 
         let vertexError = this.gl.getShaderInfoLog(this.vertexShader);
         let fragmentError = this.gl.getShaderInfoLog(this.fragmentShader);
-        let geometryError = this.geometryShader ? this.gl.getShaderInfoLog(this.geometryShader) : '';
+        let programError = this.gl.getProgramInfoLog(this.program);
 
         throw new Error(
-            vertexError ? ('• Vertex Shader:\n' + vertexError + '\n') : '' +
-            geometryError ? ('• Geometry Shader:\n' + geometryError + '\n') : '' + 
-            fragmentError ? ('• Fragment Shader:\n' + fragmentError) : ''
+            (vertexError ? ('• Vertex Shader:\n' + vertexError + '\n') : '') +
+            (fragmentError ? ('• Fragment Shader:\n' + fragmentError + '\n') : '') +
+            (programError ? ('• Program:\n' + programError) : '')
         );
     }
 
@@ -179,7 +153,7 @@ export default class ShaderProgram
      */
     getAttribLocation (attribName)
     {
-        if (!(attribName in this.cache.u))
+        if (!(attribName in this.cache.a))
             this.cache.a[attribName] = this.gl.getAttribLocation(this.program, attribName);
 
         return this.cache.a[attribName];

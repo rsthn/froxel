@@ -1,14 +1,12 @@
 {
     "name": "froxel-gl",
-    "version": "0.0.4",
+    "version": "0.0.5",
     "description": "Froxel WebGL Library",
     "type": "module",
     "main": "dist/froxel-gl.m.js",
     "types": "dist/froxel-gl.d.ts",
     "scripts": {
         "test": "echo Ok",
-        "commit": "node ./scripts/commit.js",
-        "deploy": "pnpm build && pnpm tsdoc && node ./scripts/deploy.js",
         "tsdoc": "tsc -p . && dts-bundle-generator --no-banner --disable-symlinks-following -o dist/froxel-gl.d.ts src/main.js && shx rm src/*.d.ts",
         "build": "parcel build --no-cache --target main",
         "changes": "rose ./scripts/changes",
@@ -27,20 +25,22 @@
         "directory": "packages/froxel-gl"
     },
     "author": "RedStar Technologies",
-    "license": "MIT",
+    "license": "Apache-2.0",
     "files": [
         "LICENSE",
         "README.md",
         "dist/"
     ],
     "devDependencies": {
-        "dts-bundle-generator": "^8.0.1",
-        "parcel": "^2.9.3",
+        "dts-bundle-generator": "^8.1.2",
+        "parcel": "^2.16.4",
         "shx": "^0.3.4",
-        "typescript": "^5.1.6"
+        "typescript": "^5.9.3"
+    },
+    "peerDependencies": {
+        "asyl": "^1.0.6"
     },
     "dependencies": {
-        "asyl": "link:c:/lib/js/asyl",
-        "froxel-math": "link:..\\froxel-math"
+        "froxel-math": "^0.0.6"
     }
 }

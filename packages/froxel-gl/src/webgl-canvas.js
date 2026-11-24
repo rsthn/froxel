@@ -427,11 +427,10 @@ WebGLCanvas.prototype.updateViewport = function ()
  * Creates a shader program with the specified vertex and fragment shader source codes.
  * @param {string} vertexShaderSource
  * @param {string} fragmentShaderSource
- * @param {string} geometryShaderSource?
  * @returns {ShaderProgram}
  */
-WebGLCanvas.prototype.createShaderProgram = function (vertexShaderSource, fragmentShaderSource, geometryShaderSource=null) {
-    return new ShaderProgram(this, vertexShaderSource, fragmentShaderSource, geometryShaderSource);
+WebGLCanvas.prototype.createShaderProgram = function (vertexShaderSource, fragmentShaderSource) {
+    return new ShaderProgram(this, vertexShaderSource, fragmentShaderSource);
 };
 
 

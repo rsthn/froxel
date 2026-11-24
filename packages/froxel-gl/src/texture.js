@@ -181,7 +181,7 @@ export default class Texture
 
         if (this.wrapMode === 'REPEAT')
             wrapMode = this.gl.REPEAT;
-        else if (this.wrap === 'MIRRORED_REPEAT')
+        else if (this.wrapMode === 'MIRRORED_REPEAT')
             wrapMode = this.gl.MIRRORED_REPEAT;
 
         this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_WRAP_S, wrapMode);
