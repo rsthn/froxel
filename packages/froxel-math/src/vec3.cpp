@@ -176,15 +176,15 @@ export void vec3_ceil (vec3 *self) {
 }
 
 export void vec3_trunc (vec3 *self) {
-	self->x = (int)(self->x);
-	self->y = (int)(self->y);
-	self->z = (int)(self->z);
+	self->x = std::trunc(self->x);
+	self->y = std::trunc(self->y);
+	self->z = std::trunc(self->z);
 }
 
 export void vec3_fract (vec3 *self) {
-	self->x = self->x - (int)(self->x);
-	self->y = self->y - (int)(self->y);
-	self->z = self->z - (int)(self->z);
+	self->x = self->x - std::trunc(self->x);
+	self->y = self->y - std::trunc(self->y);
+	self->z = self->z - std::trunc(self->z);
 }
 
 export double vec3_dot3f (vec3 *self, double x, double y, double z) {
@@ -225,44 +225,24 @@ export void vec3_unit (vec3 *self) {
 	vec3_scale1f(self, 1.0 / vec3_mag(self));
 }
 
+// major/minor keep only the component with the largest/smallest magnitude.
+// On a tie the later component is kept, as in vec2.
 export void vec3_major (vec3 *self)
 {
-	double x = std::abs(self->x);
-	double y = std::abs(self->y);
-	double z = std::abs(self->z);
+	double x = std::abs(self->x), y = std::abs(self->y), z = std::abs(self->z);
 
-	if (x > y && x > z) {
-		self->y = 0;
-		self->z = 0;
-	}
-	else if (y > x && y > z) {
-		self->x = 0;
-		self->z = 0;
-	}
-	else {
-		self->x = 0;
-		self->y = 0;
-	}
+	if (z >= x && z >= y) { self->x = 0; self->y = 0; }
+	else if (y >= x)      { self->x = 0; self->z = 0; }
+	else                  { self->y = 0; self->z = 0; }
 }
 
 export void vec3_minor (vec3 *self)
 {
-	double x = std::abs(self->x);
-	double y = std::abs(self->y);
-	double z = std::abs(self->z);
+	double x = std::abs(self->x), y = std::abs(self->y), z = std::abs(self->z);
 
-	if (x < y && x < z) {
-		self->y = 0;
-		self->z = 0;
-	}
-	else if (y < x && y < z) {
-		self->x = 0;
-		self->z = 0;
-	}
-	else {
-		self->x = 0;
-		self->y = 0;
-	}
+	if (z <= x && z <= y) { self->x = 0; self->y = 0; }
+	else if (y <= x)      { self->x = 0; self->z = 0; }
+	else                  { self->y = 0; self->z = 0; }
 }
 
 export void vec3_sign (vec3 *self) {

@@ -57,6 +57,7 @@ export default class Vec2
      * Destroys the instance.
      */
     free() {
+        // No guard on purpose: the handle must not be used after free().
         m.vec2_free(this.addr);
     }
 
@@ -75,11 +76,20 @@ export default class Vec2
      * Sets the coordinates of the vector.
      */
     set (x: number, y: number) : Vec2;
+    /**
+     * Sets all components of the vector to the given value.
+     */
+    set (value: number) : Vec2;
 
     set (x: Vec2|number, y: number = null) : Vec2
     {
         if (y === null)
-            m.vec2_set1v(this.addr, (x as Vec2).addr);
+        {
+            if (x instanceof Vec2)
+                m.vec2_set1v(this.addr, x.addr);
+            else
+                m.vec2_set2f(this.addr, x, x);
+        }
         else
             m.vec2_set2f(this.addr, x, y);
 
@@ -128,7 +138,7 @@ export default class Vec2
      * Returns true if the vector coordinates are zero.
      */
     iszero() : boolean {
-        return m.vec2_iszero(this.addr);
+        return m.vec2_iszero(this.addr) !== 0;
     }
 
     /**
@@ -143,9 +153,9 @@ export default class Vec2
     equals (x: Vec2|number, y: number=null) : boolean
     {
         if (y === null)
-            return m.vec2_equals1v(this.addr, (x as Vec2).addr);
+            return m.vec2_equals1v(this.addr, (x as Vec2).addr) !== 0;
 
-        return m.vec2_equals2f(this.addr, x, y);
+        return m.vec2_equals2f(this.addr, x, y) !== 0;
     }
 
     /**
@@ -160,9 +170,9 @@ export default class Vec2
     almost (x: Vec2|number, y: number=null, epsilon: number=null) : boolean
     {
         if (epsilon === null)
-            return m.vec2_almost1v(this.addr, (x as Vec2).addr, y);
+            return m.vec2_almost1v(this.addr, (x as Vec2).addr, y) !== 0;
 
-        return m.vec2_almost2f(this.addr, x, y, epsilon);
+        return m.vec2_almost2f(this.addr, x, y, epsilon) !== 0;
     }
 
     /**

@@ -6,9 +6,11 @@
 
 #include "mat4.h"
 
+// Shared scratch space: not safe if one wasm memory is shared across workers.
 static mat4 tmp { 0 };
 static mat4 tmp2 { 0 };
 
+// Memory is left uninitialised on purpose; caller sets it (e.g. identity()).
 export mat4 *mat4_alloc () {
     return (mat4*)malloc(sizeof(mat4));
 }
@@ -119,7 +121,8 @@ export void mat4_append1m (mat4 *self, mat4 *m)
     mat4_set1m(&tmp, self);
 
     float *a = tmp.data;
-    float *b = m->data;
+    // When m is self, b must also read the copy, since self is overwritten below.
+    float *b = m == self ? tmp.data : m->data;
 
 /* 	A					B
     0	4	8	12		0	4	8	12

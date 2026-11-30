@@ -58,6 +58,7 @@ export default class Mat3
      * Destroys the instance.
      */
     free() : void {
+        // No guard on purpose: the handle must not be used after free().
         m.mat3_free(this.addr);
     }
 
@@ -182,6 +183,7 @@ export default class Mat3
      */
     rotate (angle: number) : Mat3
     {
+        // Turns opposite to Mat4.rotateZ on purpose. If unified, follow Mat3 and change Mat4.rotateX/Y/Z together.
         m.mat3_rotate1f(this.addr, angle);
         return this;
     }

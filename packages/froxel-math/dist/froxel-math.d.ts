@@ -49,6 +49,10 @@ export declare class Vec2 {
 	 */
 	set(x: number, y: number): Vec2;
 	/**
+	 * Sets all components of the vector to the given value.
+	 */
+	set(value: number): Vec2;
+	/**
 	 * Sets the X-coordinate of the vector.
 	 */
 	setX(x: number): Vec2;
@@ -241,6 +245,10 @@ export declare class Vec3 {
 	 * Sets the coordinates of the vector.
 	 */
 	set(x: number, y: number, z: number): Vec3;
+	/**
+	 * Sets all components of the vector to the given value.
+	 */
+	set(value: number): Vec3;
 	/**
 	 * Sets the X-coordinate of the vector.
 	 */
@@ -474,6 +482,10 @@ export declare class Vec4 {
 	 * Sets the coordinates of the vector.
 	 */
 	set(x: number, y: number, z: number, w: number): Vec4;
+	/**
+	 * Sets all components of the vector to the given value.
+	 */
+	set(value: number): Vec4;
 	/**
 	 * Sets the X-coordinate of the vector.
 	 */
@@ -780,11 +792,11 @@ export declare class Rect {
 	/**
 	 * Returns `true` if the rectangles intersect.
 	 */
-	intersects(r: Rect): Rect;
+	intersects(r: Rect): boolean;
 	/**
 	 * Returns `true` if the rectangle and the given coordinates intersect.
 	 */
-	intersects(x1: number, y1: number, x2: number, y2: number): Rect;
+	intersects(x1: number, y1: number, x2: number, y2: number): boolean;
 	/**
 	 * Sets the coordinates of the rectangle to the intersection of it and the given one.
 	 */
@@ -1032,9 +1044,10 @@ export declare class Mat4 {
 	 */
 	scale(f: number): Mat4;
 	/**
-	 * Appends a `scale` matrix constructed with the specified factors.
+	 * Appends a `scale` matrix constructed with the specified factors. When `sz` is omitted
+	 * the Z axis is left unscaled (factor 1).
 	 */
-	scale(sx: number, sy: number, sz: number): Mat4;
+	scale(sx: number, sy: number, sz?: number): Mat4;
 	/**
 	 * Transposes the matrix.
 	 */

@@ -75,6 +75,7 @@ export default class Rect
      * Destroys the instance.
      */
     free() : void {
+        // No guard on purpose: the handle must not be used after free().
         m.rect_free(this.addr);
     }
 
@@ -181,9 +182,9 @@ export default class Rect
     equals (x1: Rect|number, y1: number=null, x2?: number, y2?: number) : boolean
     {
         if (y1 === null)
-            return m.rect_equals1r(this.addr, (x1 as Rect).addr);
+            return m.rect_equals1r(this.addr, (x1 as Rect).addr) !== 0;
 
-        return m.rect_equals4f(this.addr, x1, y1, x2, y2);
+        return m.rect_equals4f(this.addr, x1, y1, x2, y2) !== 0;
     }
 
     /**
@@ -206,15 +207,15 @@ export default class Rect
     contains (x1: Rect|Vec2|number, y1: number=0, x2: number=0, y2: number=null) : boolean
     {
         if (x1 instanceof Rect)
-            return m.rect_contains1r(this.addr, x1.addr);
+            return m.rect_contains1r(this.addr, x1.addr) !== 0;
 
         if (x1 instanceof Vec2)
-            return m.rect_contains1v(this.addr, x1.addr, y1);
+            return m.rect_contains1v(this.addr, x1.addr, y1) !== 0;
 
         if (y2 === null)
-            return m.rect_contains2f(this.addr, x1, y1, x2);
+            return m.rect_contains2f(this.addr, x1, y1, x2) !== 0;
 
-        return m.rect_contains4f(this.addr, x1, y1, x2, y2);
+        return m.rect_contains4f(this.addr, x1, y1, x2, y2) !== 0;
     }
 
     /**
@@ -239,18 +240,18 @@ export default class Rect
     /**
      * Returns `true` if the rectangles intersect.
      */
-    intersects (r: Rect) : Rect;
+    intersects (r: Rect) : boolean;
     /**
      * Returns `true` if the rectangle and the given coordinates intersect.
      */
-    intersects (x1: number, y1: number, x2: number, y2: number) : Rect;
+    intersects (x1: number, y1: number, x2: number, y2: number) : boolean;
 
-    intersects (x1: Rect|number, y1: number=null, x2?: number, y2?: number) : Rect
+    intersects (x1: Rect|number, y1: number=null, x2?: number, y2?: number) : boolean
     {
         if (y1 === null)
-            return m.rect_intersects1r(this.addr, (x1 as Rect).addr);
+            return m.rect_intersects1r(this.addr, (x1 as Rect).addr) !== 0;
         else
-            return m.rect_intersects4f(this.addr, x1, y1, x2, y2);
+            return m.rect_intersects4f(this.addr, x1, y1, x2, y2) !== 0;
     }
 
     /**
@@ -265,9 +266,9 @@ export default class Rect
     intersection (x1: Rect|number, y1: number=null, x2?: number, y2?: number) : boolean
     {
         if (y1 === null)
-            return m.rect_intersection1r(this.addr, (x1 as Rect).addr);
+            return m.rect_intersection1r(this.addr, (x1 as Rect).addr) !== 0;
 
-        return m.rect_intersection4f(this.addr, x1, y1, x2, y2);
+        return m.rect_intersection4f(this.addr, x1, y1, x2, y2) !== 0;
     }
 
     /**
@@ -352,7 +353,7 @@ export default class Rect
      * Returns `true` if the rectangle is a right rectangle, that is: x1 < x2 and y1 < y2.
      */
     isRight() : boolean {
-        return m.rect_isRight (this.addr);
+        return m.rect_isRight (this.addr) !== 0;
     }
 
     /**

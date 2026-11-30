@@ -11,6 +11,11 @@
 
 const float NUM_NULL = std::numeric_limits<float>::max();
 
+static inline void rect_update_center (rect *self) {
+    self->cx = (self->x1 + self->x2) / 2;
+    self->cy = (self->y1 + self->y2) / 2;
+}
+
 export rect *rect_alloc4f (double x1, double y1, double x2, double y2) {
     rect *r = (rect*)malloc(sizeof(rect));
     rect_set4f(r, x1, y1, x2, y2);
@@ -32,7 +37,9 @@ export void rect_free (rect *self) {
 }
 
 export rect *rect_clone (rect *self) {
-    return rect_alloc4f(self->x1, self->y1, self->x2, self->y2);
+    rect *r = (rect*)malloc(sizeof(rect));
+    memcpy(r, self, sizeof(rect));
+    return r;
 }
 
 export void rect_zero (rect *self) {
@@ -52,8 +59,7 @@ export void rect_extend2f (rect *self, double x, double y)
     if (self->x2 == NUM_NULL || x > self->x2) self->x2 = x;
     if (self->y2 == NUM_NULL || y > self->y2) self->y2 = y;
 
-    self->cx = (self->x1 + self->x2) / 2;
-    self->cy = (self->y1 + self->y2) / 2;
+    rect_update_center(self);
 }
 
 export void rect_extend1v (rect *self, vec2 *v) {
@@ -122,10 +128,13 @@ export bool rect_contains1v (rect *self, vec2 *v, double epsilon) {
 
 export void rect_union4f (rect *self, double x1, double y1, double x2, double y2)
 {
-    self->x1 = std::fmin(self->x1, x1);
-    self->y1 = std::fmin(self->y1, y1);
-    self->x2 = std::fmax(self->x2, x2);
-    self->y2 = std::fmax(self->y2, y2);
+    // Edges left at NUM_NULL by reset() take the other rect's value, as in extend().
+    if (self->x1 == NUM_NULL || x1 < self->x1) self->x1 = x1;
+    if (self->y1 == NUM_NULL || y1 < self->y1) self->y1 = y1;
+    if (self->x2 == NUM_NULL || x2 > self->x2) self->x2 = x2;
+    if (self->y2 == NUM_NULL || y2 > self->y2) self->y2 = y2;
+
+    rect_update_center(self);
 }
 
 export void rect_union1r (rect *self, rect *r) {
@@ -153,6 +162,8 @@ export bool rect_intersection4f (rect *self, double x1, double y1, double x2, do
     self->x2 = std::fmin(self->x2, x2);
     self->y2 = std::fmin(self->y2, y2);
 
+    rect_update_center(self);
+
     return std::fmax(0, self->y2-self->y1) * std::fmax(0, self->x2-self->x1) > 0;
 }
 
@@ -170,6 +181,7 @@ export void rect_resize (rect *self, double width, double height, bool topLeft, 
     if (topLeft) {
         self->x2 = self->x1 + width;
         self->y2 = self->y1 + height;
+        rect_update_center(self);
     }
     else {
         width /= 2;
@@ -185,6 +197,7 @@ export void rect_resizeBy (rect *self, double dWidth, double dHeight, bool topLe
     if (topLeft) {
         self->x2 += dWidth;
         self->y2 += dHeight;
+        rect_update_center(self);
     }
     else {
         dWidth /= 2; dHeight /= 2;
@@ -232,20 +245,20 @@ export void rect_ceil (rect *self)
 
 export void rect_trunc (rect *self)
 {
-    self->x1 = (int)(self->x1);
-    self->y1 = (int)(self->y1);
-    self->x2 = (int)(self->x2);
-    self->y2 = (int)(self->y2);
-    self->cx = (int)(self->cx);
-    self->cy = (int)(self->cy);
+    self->x1 = std::trunc(self->x1);
+    self->y1 = std::trunc(self->y1);
+    self->x2 = std::trunc(self->x2);
+    self->y2 = std::trunc(self->y2);
+    self->cx = std::trunc(self->cx);
+    self->cy = std::trunc(self->cy);
 }
 
 export void rect_fract (rect *self)
 {
-    self->x1 -= (int)(self->x1);
-    self->y1 -= (int)(self->y1);
-    self->x2 -= (int)(self->x2);
-    self->y2 -= (int)(self->y2);
-    self->cx -= (int)(self->cx);
-    self->cy -= (int)(self->cy);
+    self->x1 -= std::trunc(self->x1);
+    self->y1 -= std::trunc(self->y1);
+    self->x2 -= std::trunc(self->x2);
+    self->y2 -= std::trunc(self->y2);
+    self->cx -= std::trunc(self->cx);
+    self->cy -= std::trunc(self->cy);
 }

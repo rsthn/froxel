@@ -57,6 +57,7 @@ export default class Vec4
      * Destroys the instance.
      */
     free() {
+        // No guard on purpose: the handle must not be used after free().
         m.vec4_free(this.addr);
     }
 
@@ -75,11 +76,18 @@ export default class Vec4
      * Sets the coordinates of the vector.
      */
     set (x: number, y: number, z: number, w: number) : Vec4;
+    /**
+     * Sets all components of the vector to the given value.
+     */
+    set (value: number) : Vec4;
 
     set (x: Vec4|number, y: number = null, z: number = null, w: number = null) : Vec4
     {
         if (y === null) {
-            m.vec4_set1v(this.addr, (x as Vec4).addr);
+            if (x instanceof Vec4)
+                m.vec4_set1v(this.addr, x.addr);
+            else
+                m.vec4_set4f(this.addr, x, x, x, x);
             return this;
         }
 
@@ -159,7 +167,7 @@ export default class Vec4
      * Returns true if the vector coordinates are zero.
      */
     iszero() : boolean {
-        return m.vec4_iszero(this.addr);
+        return m.vec4_iszero(this.addr) !== 0;
     }
 
     /**
@@ -178,12 +186,12 @@ export default class Vec4
     equals (x: Vec4|number, y: number=null, z: number = null, w: number = null) : boolean
     {
         if (y === null)
-            return m.vec4_equals1v(this.addr, (x as Vec4).addr);
+            return m.vec4_equals1v(this.addr, (x as Vec4).addr) !== 0;
 
         if (z === null)
-            return m.vec4_equals2f(this.addr, x, y);
+            return m.vec4_equals2f(this.addr, x, y) !== 0;
 
-        return m.vec4_equals4f(this.addr, x, y, z, w);
+        return m.vec4_equals4f(this.addr, x, y, z, w) !== 0;
     }
 
     /**
@@ -202,12 +210,12 @@ export default class Vec4
     almost (x: Vec4|number, y: number=null, z:number=null, w:number=null, epsilon: number=null) : boolean
     {
         if (z === null)
-            return m.vec4_almost1v(this.addr, (x as Vec4).addr, y);
+            return m.vec4_almost1v(this.addr, (x as Vec4).addr, y) !== 0;
 
         if (w === null)
-            return m.vec4_almost2f(this.addr, x, y, z);
+            return m.vec4_almost2f(this.addr, x, y, z) !== 0;
 
-        return m.vec4_almost4f(this.addr, x, y, z, w, epsilon);
+        return m.vec4_almost4f(this.addr, x, y, z, w, epsilon) !== 0;
     }
 
     /**

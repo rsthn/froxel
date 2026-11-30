@@ -193,17 +193,17 @@ export void vec4_ceil (vec4 *self) {
 }
 
 export void vec4_trunc (vec4 *self) {
-    self->x = (int)(self->x);
-    self->y = (int)(self->y);
-    self->z = (int)(self->z);
-    self->w = (int)(self->w);
+    self->x = std::trunc(self->x);
+    self->y = std::trunc(self->y);
+    self->z = std::trunc(self->z);
+    self->w = std::trunc(self->w);
 }
 
 export void vec4_fract (vec4 *self) {
-    self->x = self->x - (int)(self->x);
-    self->y = self->y - (int)(self->y);
-    self->z = self->z - (int)(self->z);
-    self->w = self->w - (int)(self->w);
+    self->x = self->x - std::trunc(self->x);
+    self->y = self->y - std::trunc(self->y);
+    self->z = self->z - std::trunc(self->z);
+    self->w = self->w - std::trunc(self->w);
 }
 
 export double vec4_dot4f (vec4 *self, double x, double y, double z, double w) {
@@ -231,62 +231,29 @@ export void vec4_unit (vec4 *self) {
     vec4_scale1f(self, 1.0 / vec4_mag(self));
 }
 
-export void vec4_major (vec4 *self)
+// major/minor keep only the component with the largest/smallest magnitude.
+// On a tie the later component is kept, as in vec2.
+static void vec4_keep_one (vec4 *self, bool major)
 {
-    double x = std::abs(self->x);
-    double y = std::abs(self->y);
-    double z = std::abs(self->z);
-    double w = std::abs(self->w);
+    double best = std::abs(self->x), v;
+    int k = 0;
 
-    if (x > y && x > z && x > w) {
-        self->y = 0;
-        self->z = 0;
-        self->w = 0;
-    }
-    else if (y > x && y > z && y > w) {
-        self->x = 0;
-        self->z = 0;
-        self->w = 0;
-    }
-    else if (z > x && z > y && z > w) {
-        self->x = 0;
-        self->y = 0;
-        self->w = 0;
-    }
-    else {
-        self->x = 0;
-        self->y = 0;
-        self->z = 0;
-    }
+    v = std::abs(self->y); if (major ? v >= best : v <= best) { best = v; k = 1; }
+    v = std::abs(self->z); if (major ? v >= best : v <= best) { best = v; k = 2; }
+    v = std::abs(self->w); if (major ? v >= best : v <= best) { best = v; k = 3; }
+
+    if (k != 0) self->x = 0;
+    if (k != 1) self->y = 0;
+    if (k != 2) self->z = 0;
+    if (k != 3) self->w = 0;
 }
 
-export void vec4_minor (vec4 *self)
-{
-    double x = std::abs(self->x);
-    double y = std::abs(self->y);
-    double z = std::abs(self->z);
-    double w = std::abs(self->w);
+export void vec4_major (vec4 *self) {
+    vec4_keep_one(self, true);
+}
 
-    if (x < y && x < z && x < w) {
-        self->y = 0;
-        self->z = 0;
-        self->w = 0;
-    }
-    else if (y < x && y < z && y < w) {
-        self->x = 0;
-        self->z = 0;
-        self->w = 0;
-    }
-    else if (z < x && z < y && z < w) {
-        self->x = 0;
-        self->y = 0;
-        self->w = 0;
-    }
-    else {
-        self->x = 0;
-        self->y = 0;
-        self->z = 0;
-    }
+export void vec4_minor (vec4 *self) {
+    vec4_keep_one(self, false);
 }
 
 export void vec4_sign (vec4 *self) {

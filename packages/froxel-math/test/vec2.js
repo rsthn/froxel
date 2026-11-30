@@ -64,6 +64,13 @@ describe('Vec2', () =>
         assert(t.x() == 16 && t.y() == -32);
     });
 
+    it('set(value)', () => {
+        let v = Vec2.alloc();
+        v.set(7);
+        assert(v.x() == 7 && v.y() == 7);
+        v.free();
+    });
+
     it('setX(x)', () => {
         t.setX(63);
         assert(t.x() == 63 && t.y() == -32);

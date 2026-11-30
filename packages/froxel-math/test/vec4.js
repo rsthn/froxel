@@ -74,6 +74,13 @@ describe('Vec4', () =>
         expect(t.data).to.deep.almost.equals(new Float32Array([16, -32, 13, 47]));
     });
 
+    it('set(value)', () => {
+        let v = Vec4.alloc();
+        v.set(7);
+        expect(v.data).to.deep.almost.equals(new Float32Array([7, 7, 7, 7]));
+        v.free();
+    });
+
     it('setX(x)', () => {
         t.setX(63);
         expect(t.data).to.deep.almost.equals(new Float32Array([63, -32, 13, 47]));

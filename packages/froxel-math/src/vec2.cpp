@@ -53,11 +53,11 @@ export bool vec2_equals1v (vec2 *self, vec2 *v) {
 }
 
 export bool vec2_almost2f (vec2 *self, double x, double y, double epsilon) {
-    return std::abs(self->x - x) < epsilon && std::abs(self->y - y) < epsilon;
+    return std::abs(self->x - x) <= epsilon && std::abs(self->y - y) <= epsilon;
 }
 
 export bool vec2_almost1v (vec2 *self, vec2 *v, double epsilon) {
-    return std::abs(self->x - v->x) < epsilon && std::abs(self->y - v->y) < epsilon;
+    return std::abs(self->x - v->x) <= epsilon && std::abs(self->y - v->y) <= epsilon;
 }
 
 export void vec2_neg (vec2 *self) {
@@ -147,13 +147,13 @@ export void vec2_ceil (vec2 *self) {
 }
 
 export void vec2_trunc (vec2 *self) {
-    self->x = (int)(self->x);
-    self->y = (int)(self->y);
+    self->x = std::trunc(self->x);
+    self->y = std::trunc(self->y);
 }
 
 export void vec2_fract (vec2 *self) {
-    self->x = self->x - (int)(self->x);
-    self->y = self->y - (int)(self->y);
+    self->x = self->x - std::trunc(self->x);
+    self->y = self->y - std::trunc(self->y);
 }
 
 export double vec2_dot2f (vec2 *self, double x, double y) {

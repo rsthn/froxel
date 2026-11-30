@@ -4,11 +4,10 @@ allowBuilds:
   lmdb: true
   msgpackr-extract: true
 minimumReleaseAgeExclude:
-  - asyl@1.0.5 || 1.0.6
+  - asyl@1.0.6
 overrides:
   dts-bundle-generator>typescript: ^5.9.3
-onlyBuiltDependencies:
-  - '@parcel/watcher'
-  - '@swc/core'
-  - lmdb
-  - msgpackr-extract
+  browserslist: ^4.28.7
+  baseline-browser-mapping: ^2.11.0
+  mocha>glob: ^14.0.2
+  minimatch@>=7 <11.0.1: ^11.0.1

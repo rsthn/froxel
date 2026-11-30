@@ -58,6 +58,7 @@ export default class Mat4
      * Destroys the instance.
      */
     free() : void {
+        // No guard on purpose: the handle must not be used after free().
         m.mat4_free(this.addr);
     }
 
@@ -127,16 +128,17 @@ export default class Mat4
      */
     scale (f: number) : Mat4;
     /**
-     * Appends a `scale` matrix constructed with the specified factors.
+     * Appends a `scale` matrix constructed with the specified factors. When `sz` is omitted
+     * the Z axis is left unscaled (factor 1).
      */
-    scale (sx: number, sy: number, sz: number) : Mat4;
+    scale (sx: number, sy: number, sz?: number) : Mat4;
 
     scale (sx: number, sy: number=null, sz: number=null) : Mat4
     {
         if (sy === null)
             m.mat4_scale1f(this.addr, sx);
         else
-            m.mat4_scale3f(this.addr, sx, sy, sz);
+            m.mat4_scale3f(this.addr, sx, sy, sz ?? 1);
 
         return this;
     }
@@ -199,6 +201,7 @@ export default class Mat4
      */
     rotateZ (angle: number) : Mat4
     {
+        // Turns opposite to Mat3.rotate on purpose. If unified, follow Mat3 and change rotateX/Y/Z together.
         m.mat4_rotateZ(this.addr, angle);
         return this;
     }

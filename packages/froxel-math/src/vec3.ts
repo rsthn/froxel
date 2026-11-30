@@ -57,6 +57,7 @@ export default class Vec3
 	 * Destroys the instance.
 	 */
 	free() {
+		// No guard on purpose: the handle must not be used after free().
 		m.vec3_free(this.addr);
 	}
 
@@ -75,11 +76,18 @@ export default class Vec3
 	 * Sets the coordinates of the vector.
 	 */
 	set (x: number, y: number, z: number) : Vec3;
+	/**
+	 * Sets all components of the vector to the given value.
+	 */
+	set (value: number) : Vec3;
 
 	set (x: Vec3|number, y: number = null, z: number = null) : Vec3
 	{
 		if (y === null) {
-			m.vec3_set1v(this.addr, (x as Vec3).addr);
+			if (x instanceof Vec3)
+				m.vec3_set1v(this.addr, x.addr);
+			else
+				m.vec3_set3f(this.addr, x, x, x);
 			return this;
 		}
 
@@ -144,7 +152,7 @@ export default class Vec3
 	 * Returns true if the vector coordinates are zero.
 	 */
 	iszero() : boolean {
-		return m.vec3_iszero(this.addr);
+		return m.vec3_iszero(this.addr) !== 0;
 	}
 
 	/**
@@ -163,12 +171,12 @@ export default class Vec3
 	equals (x: Vec3|number, y: number=null, z: number=null) : boolean
 	{
 		if (y === null)
-			return m.vec3_equals1v(this.addr, (x as Vec3).addr);
+			return m.vec3_equals1v(this.addr, (x as Vec3).addr) !== 0;
 
 		if (z === null)
-			return m.vec3_equals2f(this.addr, x, y);
+			return m.vec3_equals2f(this.addr, x, y) !== 0;
 
-		return m.vec3_equals3f(this.addr, x, y, z);
+		return m.vec3_equals3f(this.addr, x, y, z) !== 0;
 	}
 
 	/**
@@ -187,12 +195,12 @@ export default class Vec3
 	almost (x: Vec3|number, y: number=null, z: number=null, epsilon: number=null) : boolean
 	{
 		if (z === null)
-			return m.vec3_almost1v(this.addr, (x as Vec3).addr, y);
+			return m.vec3_almost1v(this.addr, (x as Vec3).addr, y) !== 0;
 
 		if (epsilon === null)
-			return m.vec3_almost2f(this.addr, x, y, z);
+			return m.vec3_almost2f(this.addr, x, y, z) !== 0;
 
-		return m.vec3_almost3f(this.addr, x, y, z, epsilon);
+		return m.vec3_almost3f(this.addr, x, y, z, epsilon) !== 0;
 	}
 
 	/**
