@@ -1,3 +1,20 @@
+# v0.0.7 - Dec 8 2026
+
+#### Fixes
+- `Mat3` / `Mat4` `append` now works when a matrix is appended to itself.
+- `Rect` keeps its center in sync, and `union` works after a reset.
+- `trunc` / `fract` truncate correctly; `Vec3` / `Vec4` `major` / `minor` break ties the same way as `Vec2`.
+
+#### API
+- Predicates (`equals`, `almost`, `isZero`, `contains`, `intersects`, `isRight`, …) return real booleans instead of 0/1. `Rect.intersects` is now typed as `boolean`.
+- Added `set(value)` to `Vec2`, `Vec3` and `Vec4`, to set every component to one value.
+- The `sz` argument of `Mat4.scale` is optional (defaults to 1).
+
+#### Package
+- Full README.
+
+<br/>
+
 # v0.0.6 - Jul 14 2026
 
 #### QoL
