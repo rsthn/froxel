@@ -9,3 +9,5 @@ export { default as UniformBuffer } from './uniform-buffer.js';
 
 export { default as VertexArray } from './vertex-array.js';
 export { default as Texture } from './texture.js';
+
+export { default as Utils } from './utils.js';

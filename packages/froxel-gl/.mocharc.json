@@ -1,0 +1,5 @@
+{
+    "spec": "test/**/*.test.js",
+    "sort": true,
+    "node-option": ["import=./test/support/resolve-froxel-math.js"]
+}

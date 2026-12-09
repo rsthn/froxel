@@ -74,8 +74,9 @@ export default class Texture
     mipmapLevels;
 
     /**
-     * Indicates if the texture storage has already been allocated.
-     * @readonly @private @type {boolean}
+     * Storage allocation state: `false` = not allocated, `null` = allocation in progress
+     * (stops bindTexture() and allocate() from recursing into each other), `true` = allocated.
+     * @readonly @private @type {boolean|null}
      */
     allocated;
 
@@ -234,8 +235,12 @@ export default class Texture
      */
     upload (image, offsX=0, offsY=0)
     {
+        // Clip the upload to the part of the texture that is right/below the offset.
+        const width = Math.min(image.width, this.width - offsX);
+        const height = Math.min(image.height, this.height - offsY);
+
         this.bindTexture();
-        this.gl.texSubImage2D(this.gl.TEXTURE_2D, 0, offsX, offsY, Math.min(image.width, this.width), Math.min(image.height, this.height), this.gl.RGBA, this.gl.UNSIGNED_BYTE, image);
+        this.gl.texSubImage2D(this.gl.TEXTURE_2D, 0, offsX, offsY, width, height, this.gl.RGBA, this.gl.UNSIGNED_BYTE, image);
 
         if (this.mipmapLevels > 0)
             this.gl.generateMipmap(this.gl.TEXTURE_2D);
@@ -245,13 +250,23 @@ export default class Texture
 
     /**
      * Makes the texture active on the specified texture unit.
-     * @param {number} unit - Texture unit index (0 to 15).
+     * @param {number} unit - Texture unit index, from 0 to `MAX_COMBINED_TEXTURE_IMAGE_UNITS - 1` (at least 31 in WebGL2).
+     * Any of these units can be read from a fragment shader; what is limited (`MAX_TEXTURE_IMAGE_UNITS`, at least 16) is how
+     * many different textures one shader reads.
      * @returns {Texture}
      */
     activeTexture (unit)
     {
-        this.gl.activeTexture(this.gl.TEXTURE0+(unit&15));
+        this.gl.activeTexture(this.gl.TEXTURE0 + unit);
         this.bindTexture();
         return this;
+    }
+
+    /**
+     * Deletes the texture.
+     */
+    deleteTexture()
+    {
+        this.gl.deleteTexture(this.texture);
     }
 };

@@ -1,7 +1,80 @@
+# Unreleased
+
+#### WebGLCanvas
+- Throws a clear error when froxel-math's `init()` has not run yet, or when WebGL2 is not available.
+- `drawingBufferWidth` / `drawingBufferHeight` are now read live from the context instead of being copied once at init.
+- `dispose()` can be called more than once safely, frees the uniform matrices/vectors, and releases the WebGL context (`WEBGL_lose_context`).
+- Documented the `default` / `strict` orientations (fixed orientation, no rotation or swap).
+- The scale factor is never below 1.
+- With `antialias: false` the canvas uses `image-rendering: pixelated` (was `crisp-edges`, which Chrome ignores for canvases).
+
+#### Buffer
+- `bufferSource` accepts any typed array (or `null` to clear it); `update` offsets and lengths are in bytes and capped to the source size.
+- `bufferSubData` now defaults its length to the elements after `srcOffset`.
+- The buffer state cache stays in sync on `deleteBuffer`, `UniformBuffer.bufferIndex` and vertex array (un)binding.
+
+#### ShaderProgram
+- Shader sources are trimmed before checking for `#version`.
+- Added `deleteProgram`. A failed link now frees the shaders and program before throwing.
+- `bindAttribLocations` accepts a `Map` as documented (a plain object still works).
+- `bindUniformBlock` returns the `ShaderProgram`, as documented.
+
+#### Texture
+- `upload` clips to the texture size from the given offset, instead of from (0, 0).
+- `activeTexture` no longer wraps unit 16 and above back to 0.
+- Added `deleteTexture`.
+- `WebGLCanvas.loadImage` sets `crossOrigin = 'anonymous'`, so CORS-enabled images can be used as textures.
+
+#### VertexArray
+- Added `deleteVertexArray`.
+
+#### Utils
+- `Utils` (`setOrtho3D`, `setPerspective`) is now exported from the package.
+
+<br/>
+
 # v0.0.5 - Jul 15 2026
 
-#### QoL
-- xadasd
+#### WebGLCanvas
+- Added a `state` cache (current program, buffers and vertex array) to skip redundant binds.
+- `createBuffer`, `createVertexBuffer`, `createElementBuffer` and `createUniformBuffer` now take target/usage names (i.e. `'STATIC_DRAW'`) instead of GL constants.
+- Renamed `createUniformBlockBuffer` to `createUniformBuffer`.
+- Removed the `mvp` uniform.
+- Depth now clears to `1.0` and uses `LEQUAL`.
+
+#### Buffer
+- Added `byteLength`, `bufferSource` and `update` to keep a CPU-side source and re-upload it.
+- `bindBuffer` / `unbindBuffer` go through the state cache.
+
+#### VertexBuffer
+- Added `bufferStride`, `attribPointer`, `enableAttrib` and `disableAttrib`.
+
+#### UniformBuffer
+- Renamed class `UniformBlockBuffer` to `UniformBuffer`, and `bindBufferBase` to `bufferIndex`.
+
+#### ShaderProgram
+- Converted to a class.
+- Shader sources without a `#version` line get `#version 300 es` and `precision highp float` prepended.
+- Uniform locations, uniform block indices and attribute locations are cached.
+- Added `getAttribLocation` and `getAttribLocations`; `bindAttribLocation` / `bindAttribLocations` are now static.
+- Renamed `uniformBlockBinding` to `bindUniformBlock`.
+- `useProgram` goes through the state cache.
+- Link errors now include the program info log.
+
+#### VertexArray
+- `bindVertexArray` / `unbindVertexArray` go through the state cache.
+
+#### Texture
+- Fixed `MIRRORED_REPEAT` wrap mode never being applied.
+
+#### Utils
+- Removed `setOrtho2D`.
+- `setOrtho3D` now maps depth to [0, 1].
+- `setPerspective` now takes `(fieldOfView, aspectRatio, zNear, zFar)`, with the field of view in degrees.
+
+#### Package
+- License changed to Apache-2.0.
+- `froxel-math` is now a regular dependency (`^0.0.6`), and `asyl` a peer dependency.
 
 <br/>
 

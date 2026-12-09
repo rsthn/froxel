@@ -32,8 +32,10 @@ VertexArray.prototype.bindVertexArray = function()
     if (this.gl.state.vertexArray === this)
         return this;
 
+    // The ELEMENT_ARRAY_BUFFER binding is part of the VAO state, so the cached element buffer is no longer known.
     this.gl.bindVertexArray(this.vertexArray);
     this.gl.state.vertexArray = this;
+    this.gl.state.buffer[this.gl.ELEMENT_ARRAY_BUFFER] = null;
     return this;
 };
 
@@ -45,5 +47,20 @@ VertexArray.prototype.unbindVertexArray = function()
 {
     this.gl.bindVertexArray(null);
     this.gl.state.vertexArray = null;
+    this.gl.state.buffer[this.gl.ELEMENT_ARRAY_BUFFER] = null;
     return this;
+};
+
+/**
+ * Deletes the vertex array object.
+ */
+VertexArray.prototype.deleteVertexArray = function()
+{
+    this.gl.deleteVertexArray(this.vertexArray);
+
+    // Deleting the bound VAO unbinds it, keep the state cache in sync.
+    if (this.gl.state.vertexArray === this) {
+        this.gl.state.vertexArray = null;
+        this.gl.state.buffer[this.gl.ELEMENT_ARRAY_BUFFER] = null;
+    }
 };

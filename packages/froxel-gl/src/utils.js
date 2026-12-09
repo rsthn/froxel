@@ -63,3 +63,5 @@ export function setPerspective (outputMatrix, fieldOfView, aspectRatio, zNear, z
     outputMatrix.data[14] = -zFar*zNear / (zFar-zNear);
     outputMatrix.data[15] = 0.0;
 }
+
+export default { setOrtho3D, setPerspective };

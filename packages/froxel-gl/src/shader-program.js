@@ -48,6 +48,7 @@ export default class ShaderProgram
         this.gl = gl;
 
         /* *** */
+        vertexShaderSource = vertexShaderSource.trim();
         if (!vertexShaderSource.startsWith('#version'))
             vertexShaderSource = '#version 300 es\nprecision highp float;\n' + vertexShaderSource;
 
@@ -56,6 +57,7 @@ export default class ShaderProgram
         gl.compileShader(this.vertexShader);
 
         /* *** */
+        fragmentShaderSource = fragmentShaderSource.trim();
         if (!fragmentShaderSource.startsWith('#version'))
             fragmentShaderSource = '#version 300 es\nprecision highp float;\n' + fragmentShaderSource;
 
@@ -90,17 +92,18 @@ export default class ShaderProgram
         if (typeof attribLocation === 'string')
             throw new Error('bindAttribLocation: attribLocation should be a number');
 
-        ShaderProgram.attribLocations[attribName] = attribLocation;
+        ShaderProgram.attribLocations.set(attribName, attribLocation);
     }
 
     /**
      * Binds several global attribute locations to be applied to any newly created shader program.
-     * @param {Map<string, number>} attribs
+     * @param {Map<string, number>|{ [key: string]: number }} attribs
      */
     static bindAttribLocations (attribs)
     {
-        for (let attribName in attribs)
-            ShaderProgram.attribLocations[attribName] = attribs[attribName];
+        const entries = attribs instanceof Map ? attribs : Object.entries(attribs);
+        for (const [attribName, attribLocation] of entries)
+            ShaderProgram.attribLocations.set(attribName, attribLocation);
     }
 
     /**
@@ -111,8 +114,8 @@ export default class ShaderProgram
      */
     linkProgram()
     {
-        for (let attribName in ShaderProgram.attribLocations)
-            this.gl.bindAttribLocation(this.program, ShaderProgram.attribLocations[attribName], attribName);
+        for (const [attribName, attribLocation] of ShaderProgram.attribLocations)
+            this.gl.bindAttribLocation(this.program, attribLocation, attribName);
 
         this.gl.linkProgram (this.program);
         if (this.gl.getProgramParameter(this.program, this.gl.LINK_STATUS))
@@ -126,6 +129,11 @@ export default class ShaderProgram
         let vertexError = this.gl.getShaderInfoLog(this.vertexShader);
         let fragmentError = this.gl.getShaderInfoLog(this.fragmentShader);
         let programError = this.gl.getProgramInfoLog(this.program);
+
+        // The logs are read, free the shaders and program before throwing.
+        this.gl.deleteShader(this.vertexShader);
+        this.gl.deleteShader(this.fragmentShader);
+        this.gl.deleteProgram(this.program);
 
         throw new Error(
             (vertexError ? ('• Vertex Shader:\n' + vertexError + '\n') : '') +
@@ -149,7 +157,7 @@ export default class ShaderProgram
     /**
      * Returns the location of an attribute.
      * @param {string} attribName
-     * @returns {WebGLUniformLocation}
+     * @returns {number} The attribute location, or -1 if the program has no such attribute.
      */
     getAttribLocation (attribName)
     {
@@ -162,7 +170,7 @@ export default class ShaderProgram
     /**
      * Returns the location of one or more attributes.
      * @param {Array<string>} attribNames
-     * @returns { [key: string]: WebGLUniformLocation }
+     * @returns {{ [key: string]: number }}
      */
     getAttribLocations (attribNames)
     {
@@ -205,7 +213,7 @@ export default class ShaderProgram
     /**
      * Returns the location of one or more uniform variables.
      * @param {Array<string>} uniformNames
-     * @returns { [key: string]: WebGLUniformLocation }
+     * @returns {{ [key: string]: WebGLUniformLocation }}
      */
     getUniformLocations (uniformNames)
     {
@@ -222,7 +230,7 @@ export default class ShaderProgram
      * Returns the index and offset of one or more uniform variables. Highly useful to build an appropriate uniform buffer object (UBO) when
      * the exact layout of the data is not known beforehand (but the uniform names are).
      * @param {Array<string>} uniformNames
-     * @returns { [key: string]: { index: number, offset: number } }
+     * @returns {{ [key: string]: { index: number, offset: number } }}
      */
     getUniformOffsets (uniformNames)
     {
@@ -254,7 +262,7 @@ export default class ShaderProgram
     /**
      * Returns the indices of one or more uniform blocks.
      * @param {Array<string>} blockNames
-     * @returns { [key: string]: number }
+     * @returns {{ [key: string]: number }}
      */
     getUniformBlockIndices (blockNames)
     {
@@ -281,6 +289,18 @@ export default class ShaderProgram
         if (bindingIndex instanceof UniformBuffer)
             bindingIndex = bindingIndex.bindingIndex;
 
-        return this.gl.uniformBlockBinding (this.program, blockIdentifier, bindingIndex);
+        this.gl.uniformBlockBinding (this.program, blockIdentifier, bindingIndex);
+        return this;
+    }
+
+    /**
+     * Deletes the shader program.
+     */
+    deleteProgram()
+    {
+        this.gl.deleteProgram(this.program);
+
+        if (this.gl.state.program === this)
+            this.gl.state.program = null;
     }
 };

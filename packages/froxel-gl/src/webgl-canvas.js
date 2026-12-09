@@ -7,11 +7,15 @@ import UniformBuffer from './uniform-buffer.js';
 import Texture from './texture.js';
 import Buffer from './buffer.js';
 
-import { Mat4, Vec4 } from 'froxel-math';
+import { Mat4, Vec4, module as froxelMathModule } from 'froxel-math';
 
 export default WebGLCanvas;
 
 /**
+ * Canvas orientation:
+ * - `automatic`: the target width and height are swapped to match the shape of the window (landscape or portrait).
+ * - `landscape` / `portrait`: the canvas is rotated 90° when the window has the other shape.
+ * - `default` / `strict`: fixed orientation, the target width and height are used as given, with no rotation or swap.
  * @typedef {'default'|'landscape'|'portrait'|'automatic'|'strict'} WebGLCanvasOrientation
  */
 
@@ -30,7 +34,7 @@ export default WebGLCanvas;
  * @prop {string} [background] Background color, must be a 6-digit hex RGB value. default `000000`
  * @prop {number} [width] Width of the canvas, used only when `fullscreen` is `false`. default `960`
  * @prop {number} [height] Height of the canvas, used only when `fullscreen` is `false`. default `540`
- * @prop {WebGLCanvasOrientation} [orientation] Orientation of the canvas. Defaults to `AUTOMATIC`.
+ * @prop {WebGLCanvasOrientation} [orientation] Orientation of the canvas. Defaults to `'automatic'`.
  * @prop {boolean} [antialias] Controls the antialias option, set to `false` for pixel-perfect output. Default is `true`.
  * @prop {number} [scaleFactorMax] Limit of the scale factor, used only when set to greater than zero.
  * @prop {number} [scaleFactorOffs] Offset used to increase the scale factor before the Math.floor operation. Default is `0.7`.
@@ -67,13 +71,9 @@ function autoResizeCanvas (wgl)
     let fullWidth = wgl.options.width;
     let fullHeight = wgl.options.height;
 
-    if (wgl.options.fullscreen && ('document' in global)) {
-        fullWidth = Math.floor(global.innerWidth);
-        fullHeight = Math.floor(global.innerHeight);
-    }
-    else {
-        if (wgl.options.width === null && wgl.options.height === null)
-            throw new Error ('At least one screen dimension must be specified in headless mode.');
+    if (wgl.options.fullscreen && ('document' in globalThis)) {
+        fullWidth = Math.floor(globalThis.innerWidth);
+        fullHeight = Math.floor(globalThis.innerHeight);
     }
 
     // Flip dimensions to ensure the desired orientation.
@@ -141,14 +141,14 @@ function autoResizeCanvas (wgl)
         offsY = tmp;
     }
 
-    let scaleFactor = canvasScaleFactor * global.devicePixelRatio;
-    scaleFactor = Math.floor(wgl.options.scaleFactorOffs + scaleFactor);
+    let scaleFactor = canvasScaleFactor * globalThis.devicePixelRatio;
+    scaleFactor = Math.max(1, Math.floor(wgl.options.scaleFactorOffs + scaleFactor));
 
     if (wgl.options.scaleFactorMax > 0 && scaleFactor > wgl.options.scaleFactorMax)
         scaleFactor = wgl.options.scaleFactorMax;
 
-    if (wgl.options.fullscreen && ('document' in global))
-        global.document.body.style.backgroundColor = wgl.element.style.backgroundColor;
+    if (wgl.options.fullscreen && ('document' in globalThis))
+        globalThis.document.body.style.backgroundColor = wgl.element.style.backgroundColor;
 
     wgl.resize(currentWidth, currentHeight, false);
 
@@ -210,7 +210,7 @@ function WebGLCanvas (options=null)
 {
     if (!autoResizerAttached)
     {
-        global.onresize = function() {
+        globalThis.onresize = function() {
             for (let wgl of activeCanvases) autoResizeCanvas(wgl);
         };
 
@@ -226,7 +226,20 @@ function WebGLCanvas (options=null)
  */
 WebGLCanvas.prototype.dispose = function()
 {
-    activeCanvases.splice(activeCanvases.indexOf(this), 1);
+    const index = activeCanvases.indexOf(this);
+    if (index === -1) return;
+    activeCanvases.splice(index, 1);
+
+    if (this.u !== null) {
+        this.u.initial.free();
+        this.u.view.free();
+        this.u.projection.free();
+        this.u.resolution.free();
+        this.u = null;
+    }
+
+    // Releasing the context frees all of its GPU resources at once.
+    this.gl.getExtension('WEBGL_lose_context')?.loseContext();
 };
 
 
@@ -243,13 +256,21 @@ WebGLCanvas.prototype.gl = null;
  */
 WebGLCanvas.prototype.state = null;
 
+/**
+ * Width and height of the current drawing buffer, read live from the WebGL context.
+ */
+Object.defineProperties(WebGLCanvas.prototype, {
+    drawingBufferWidth:  { get() { return this.gl.drawingBufferWidth; } },
+    drawingBufferHeight: { get() { return this.gl.drawingBufferHeight; } },
+});
+
 
 /**
  * @typedef {Object} WebGLCanvasUniforms
  * @prop {boolean} changed Indicates if the uniforms have changed and should be reloaded in the WebGL program.
  * @prop {Mat4} initial Transformation to achieve correct target resolution and orientation (automatically set by WebGLCanvas).
  * @prop {Mat4} view Transforms coordinates to view space.
- * @prop {Mat4} projection Transforms coordinates to NDC space. Use the `setOrtho2D`, `setOrtho3D` or `setFrustrum` methods of Utils to configure its value.
+ * @prop {Mat4} projection Transforms coordinates to NDC space. Use `Utils.setOrtho3D` or `Utils.setPerspective` to configure its value.
  * @prop {Vec4} resolution Canvas resolution (automatically set by WebGLCanvas).
  */
 
@@ -317,6 +338,9 @@ const renamedFunctions = {
  */
 WebGLCanvas.prototype.init = function (options)
 {
+    if (froxelMathModule === null)
+        throw new Error('froxel-math is not loaded, call its `init()` before creating a WebGLCanvas.');
+
     this.element = document.createElement('canvas');
     this.options = options;
 
@@ -326,7 +350,7 @@ WebGLCanvas.prototype.init = function (options)
     if (options.background.length != 6)
         throw new Error ('Option `background` should be a 6-digit hex RGB (i.e. 000000).');
 
-    this.element.style.imageRendering = options.antialias ? 'auto' : 'crisp-edges';
+    this.element.style.imageRendering = options.antialias ? 'auto' : 'pixelated';
     this.element.style.backgroundColor = '#' + options.background;
 
     if (options.fullscreen) {
@@ -337,6 +361,9 @@ WebGLCanvas.prototype.init = function (options)
 
     // Get WebGL context and re-bind functions and values to the WebGLCanvas object.
     this.gl = this.element.getContext('webgl2', { desynchronized: false, preserveDrawingBuffer: false, alpha: false, stencil: options.stencil });
+    if (!this.gl)
+        throw new Error('WebGL2 is not supported, or a WebGL2 context could not be created.');
+
     for (let prop in this.gl)
     {
         let val = this.gl[prop];
@@ -350,6 +377,10 @@ WebGLCanvas.prototype.init = function (options)
                 break;
 
             case 'number':
+                // These two change on resize, they are forwarded by getters on the prototype instead.
+                if (prop === 'drawingBufferWidth' || prop === 'drawingBufferHeight')
+                    break;
+
                 this[prop] = val;
                 break;
         }
@@ -447,7 +478,7 @@ WebGLCanvas.prototype.createVertexArray = function () {
  * Creates a new buffer.
  * @param {WebGLBufferTarget} target
  * @param {WebGLBufferUsage} usage
- * @returns {VertexBuffer}
+ * @returns {Buffer}
  */
 WebGLCanvas.prototype.createBuffer = function (target, usage) {
     return new Buffer(this, this[target], this[usage]);
@@ -506,6 +537,8 @@ WebGLCanvas.loadImage = function (url)
 {
     return new Promise((resolve, reject) => {
         let img = new Image();
+        // Without this, cross-origin images load but are rejected by WebGL at upload, even when the server sends CORS headers.
+        img.crossOrigin = 'anonymous';
         img.onload = () => resolve(img);
         img.onerror = () => reject('Unable to load image: ' + url);
         img.src = url;

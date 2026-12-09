@@ -5,8 +5,9 @@
     "type": "module",
     "main": "dist/froxel-gl.m.js",
     "types": "dist/froxel-gl.d.ts",
+    "sideEffects": false,
     "scripts": {
-        "test": "echo Ok",
+        "test": "mocha",
         "tsdoc": "tsc -p . && dts-bundle-generator --no-banner --disable-symlinks-following -o dist/froxel-gl.d.ts src/main.js && shx rm src/*.d.ts",
         "build": "parcel build --no-cache --target main",
         "changes": "rose ./scripts/changes",
@@ -32,15 +33,14 @@
         "dist/"
     ],
     "devDependencies": {
+        "asyl": "^1.0.6",
         "dts-bundle-generator": "^8.1.2",
+        "mocha": "^12.0.3",
         "parcel": "^2.16.4",
         "shx": "^0.3.4",
         "typescript": "^5.9.3"
     },
-    "peerDependencies": {
-        "asyl": "^1.0.6"
-    },
     "dependencies": {
-        "froxel-math": "^0.0.6"
+        "froxel-math": "^0.0.7"
     }
 }

@@ -27,7 +27,9 @@ export default class UniformBuffer extends Buffer
      */
     bufferIndex (index)
     {
-         this.gl.bindBufferBase(this.target, this.bindingIndex=index, this.buffer);
-         return this;
+        // bindBufferBase also binds the buffer to the generic UNIFORM_BUFFER target, keep the state cache in sync.
+        this.gl.bindBufferBase(this.target, this.bindingIndex=index, this.buffer);
+        this.gl.state.buffer[this.target] = this;
+        return this;
     }
 };
