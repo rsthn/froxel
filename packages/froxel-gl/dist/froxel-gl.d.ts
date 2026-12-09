@@ -38,9 +38,15 @@ export declare class Buffer {
 	readonly byteLength: number;
 	/**
 	 * Source buffer, used for automatic upload of data to the GPU memory when `update` is called.
-	 * @readonly @type {Uint8Array}
+	 * @readonly @type {ArrayBufferView}
 	 */
-	readonly source: Uint8Array;
+	readonly source: ArrayBufferView;
+	/**
+	 * Byte view (Uint8Array) over the same memory as `source`, created once in `bufferSource` so that `update` can work in bytes
+	 * regardless of the source's element type.
+	 * @private @type {Uint8Array}
+	 */
+	private sourceBytes;
 	/**
 	 * Binds the buffer to its respective WebGL target.
 	 * @returns {Buffer}
@@ -68,8 +74,8 @@ export declare class Buffer {
 	 * Updates a subset of the buffer object's data store.
 	 * @param {number} dstByteOffset
 	 * @param {ArrayBufferView} srcData
-	 * @param {number} srcOffset?
-	 * @param {number} length?
+	 * @param {number} srcOffset? - Offset in elements of `srcData`.
+	 * @param {number} length? - Number of elements of `srcData` to copy. Defaults to all elements after `srcOffset`.
 	 * @returns {Buffer}
 	 */
 	bufferSubData(dstByteOffset: number, srcData: ArrayBufferView, srcOffset?: number, length?: number): Buffer;
@@ -79,14 +85,16 @@ export declare class Buffer {
 	deleteBuffer(): void;
 	/**
 	 * Sets the buffer source. When not `null`, calling `update` will automatically upload the source buffer's data to the GPU.
-	 * @param {Uint8Array} buffer
+	 * Any typed array (or DataView) is accepted; `update` offsets and lengths are always in bytes.
+	 * @param {ArrayBufferView|null} buffer
 	 * @returns {Buffer}
 	 */
-	bufferSource(buffer: Uint8Array): Buffer;
+	bufferSource(buffer: ArrayBufferView | null): Buffer;
 	/**
-	 * Updates the buffer in the GPU with data from the source buffer (only when not `null`).
+	 * Updates the buffer in the GPU with data from the source buffer (only when not `null`). The same byte range is read from the
+	 * source and written to the GPU buffer.
 	 * @param {number} byteOffset
-	 * @param {number} byteLength
+	 * @param {number} byteLength - Number of bytes to upload. Defaults to everything from `byteOffset` to the end of the source.
 	 * @returns {Buffer}
 	 */
 	update(byteOffset?: number, byteLength?: number): Buffer;
@@ -128,9 +136,11 @@ export declare class ShaderProgram {
 	static bindAttribLocation(attribLocation: number, attribName: string): void;
 	/**
 	 * Binds several global attribute locations to be applied to any newly created shader program.
-	 * @param {Map<string, number>} attribs
+	 * @param {Map<string, number>|{ [key: string]: number }} attribs
 	 */
-	static bindAttribLocations(attribs: Map<string, number>): void;
+	static bindAttribLocations(attribs: Map<string, number> | {
+		[key: string]: number;
+	}): void;
 	/**
 	 * Creates a WebGL GLSL Shader Program.
 	 * @param {WebGLCanvas} gl
@@ -180,17 +190,17 @@ export declare class ShaderProgram {
 	/**
 	 * Returns the location of an attribute.
 	 * @param {string} attribName
-	 * @returns {WebGLUniformLocation}
+	 * @returns {number} The attribute location, or -1 if the program has no such attribute.
 	 */
-	getAttribLocation(attribName: string): WebGLUniformLocation;
+	getAttribLocation(attribName: string): number;
 	/**
 	 * Returns the location of one or more attributes.
 	 * @param {Array<string>} attribNames
-	 * @returns { [key: string]: WebGLUniformLocation }
+	 * @returns {{ [key: string]: number }}
 	 */
-	getAttribLocations(attribNames: Array<string>): [
-		key: string
-	];
+	getAttribLocations(attribNames: Array<string>): {
+		[key: string]: number;
+	};
 	/**
 	 * Activates the shader program for subsequent drawing operations.
 	 * @returns {ShaderProgram}
@@ -205,20 +215,23 @@ export declare class ShaderProgram {
 	/**
 	 * Returns the location of one or more uniform variables.
 	 * @param {Array<string>} uniformNames
-	 * @returns { [key: string]: WebGLUniformLocation }
+	 * @returns {{ [key: string]: WebGLUniformLocation }}
 	 */
-	getUniformLocations(uniformNames: Array<string>): [
-		key: string
-	];
+	getUniformLocations(uniformNames: Array<string>): {
+		[key: string]: WebGLUniformLocation;
+	};
 	/**
 	 * Returns the index and offset of one or more uniform variables. Highly useful to build an appropriate uniform buffer object (UBO) when
 	 * the exact layout of the data is not known beforehand (but the uniform names are).
 	 * @param {Array<string>} uniformNames
-	 * @returns { [key: string]: { index: number, offset: number } }
+	 * @returns {{ [key: string]: { index: number, offset: number } }}
 	 */
-	getUniformOffsets(uniformNames: Array<string>): [
-		key: string
-	];
+	getUniformOffsets(uniformNames: Array<string>): {
+		[key: string]: {
+			index: number;
+			offset: number;
+		};
+	};
 	/**
 	 * Returns the index of a uniform block.
 	 * @param {string} blockName
@@ -228,11 +241,11 @@ export declare class ShaderProgram {
 	/**
 	 * Returns the indices of one or more uniform blocks.
 	 * @param {Array<string>} blockNames
-	 * @returns { [key: string]: number }
+	 * @returns {{ [key: string]: number }}
 	 */
-	getUniformBlockIndices(blockNames: Array<string>): [
-		key: string
-	];
+	getUniformBlockIndices(blockNames: Array<string>): {
+		[key: string]: number;
+	};
 	/**
 	 * Binds a uniform buffer to a uniform block in the program.
 	 * @param {number|string} blockIdentifier
@@ -240,6 +253,10 @@ export declare class ShaderProgram {
 	 * @returns {ShaderProgram}
 	 */
 	bindUniformBlock(blockIdentifier: number | string, bindingIndex: number | UniformBuffer): ShaderProgram;
+	/**
+	 * Deletes the shader program.
+	 */
+	deleteProgram(): void;
 }
 /**
  * Vertex Array Object (VAO) is a data structure that stores information about an associated element buffer, one or more vertex attribute
@@ -274,6 +291,10 @@ export declare class VertexArray {
 	 * @returns {VertexArray}
 	 */
 	unbindVertexArray(): VertexArray;
+	/**
+	 * Deletes the vertex array object.
+	 */
+	deleteVertexArray(): void;
 }
 /**
  * @typedef {'BYTE'|'UNSIGNED_BYTE'|'SHORT'|'UNSIGNED_SHORT'|'FLOAT'} WebGLAttribType
@@ -397,8 +418,9 @@ export declare class Texture {
 	 */
 	readonly mipmapLevels: number;
 	/**
-	 * Indicates if the texture storage has already been allocated.
-	 * @readonly @private @type {boolean}
+	 * Storage allocation state: `false` = not allocated, `null` = allocation in progress
+	 * (stops bindTexture() and allocate() from recursing into each other), `true` = allocated.
+	 * @readonly @private @type {boolean|null}
 	 */
 	private readonly allocated;
 	/**
@@ -453,13 +475,25 @@ export declare class Texture {
 	upload(image: HTMLImageElement, offsX?: number, offsY?: number): Texture;
 	/**
 	 * Makes the texture active on the specified texture unit.
-	 * @param {number} unit - Texture unit index (0 to 15).
+	 * @param {number} unit - Texture unit index, from 0 to `MAX_COMBINED_TEXTURE_IMAGE_UNITS - 1` (at least 31 in WebGL2).
+	 * Any of these units can be read from a fragment shader; what is limited (`MAX_TEXTURE_IMAGE_UNITS`, at least 16) is how
+	 * many different textures one shader reads.
 	 * @returns {Texture}
 	 */
 	activeTexture(unit: number): Texture;
+	/**
+	 * Deletes the texture.
+	 */
+	deleteTexture(): void;
 }
 export type TextureFilterType = "NEAREST" | "LINEAR";
 export type TextureWrapMode = "REPEAT" | "CLAMP_TO_EDGE" | "MIRRORED_REPEAT";
+/**
+ * Canvas orientation:
+ * - `automatic`: the target width and height are swapped to match the shape of the window (landscape or portrait).
+ * - `landscape` / `portrait`: the canvas is rotated 90° when the window has the other shape.
+ * - `default` / `strict`: fixed orientation, the target width and height are used as given, with no rotation or swap.
+ */
 export type WebGLCanvasOrientation = "default" | "landscape" | "portrait" | "automatic" | "strict";
 export type WebGLBufferTarget = "ARRAY_BUFFER" | "ELEMENT_ARRAY_BUFFER" | "COPY_READ_BUFFER" | "COPY_WRITE_BUFFER" | "TRANSFORM_FEEDBACK_BUFFER" | "UNIFORM_BUFFER" | "PIXEL_PACK_BUFFER" | "PIXEL_UNPACK_BUFFER";
 export type WebGLBufferUsage = "STATIC_DRAW" | "DYNAMIC_DRAW" | "STREAM_DRAW" | "STATIC_READ" | "DYNAMIC_READ" | "STREAM_READ" | "STATIC_COPY" | "DYNAMIC_COPY" | "STREAM_COPY";
@@ -485,7 +519,7 @@ export type WebGLCanvasOptions = {
 	 */
 	height?: number;
 	/**
-	 * Orientation of the canvas. Defaults to `AUTOMATIC`.
+	 * Orientation of the canvas. Defaults to `'automatic'`.
 	 */
 	orientation?: WebGLCanvasOrientation;
 	/**
@@ -515,7 +549,7 @@ export type WebGLCanvasUniforms = {
 	 */
 	view: Mat4;
 	/**
-	 * Transforms coordinates to NDC space. Use the `setOrtho2D`, `setOrtho3D` or `setFrustrum` methods of Utils to configure its value.
+	 * Transforms coordinates to NDC space. Use `Utils.setOrtho3D` or `Utils.setPerspective` to configure its value.
 	 */
 	projection: Mat4;
 	/**
@@ -556,6 +590,7 @@ export declare class WebGLCanvas {
 	 * Disposes the canvas and all related resources.
 	 */
 	dispose(): void;
+	u: WebGLCanvasUniforms;
 	/**
 	 * WebGL2 rendering context.
 	 * @private @readonly @type {WebGL2RenderingContext}
@@ -567,20 +602,6 @@ export declare class WebGLCanvas {
 	 * @private @type {object}
 	 */
 	private state;
-	/**
-	 * @typedef {Object} WebGLCanvasUniforms
-	 * @prop {boolean} changed Indicates if the uniforms have changed and should be reloaded in the WebGL program.
-	 * @prop {Mat4} initial Transformation to achieve correct target resolution and orientation (automatically set by WebGLCanvas).
-	 * @prop {Mat4} view Transforms coordinates to view space.
-	 * @prop {Mat4} projection Transforms coordinates to NDC space. Use the `setOrtho2D`, `setOrtho3D` or `setFrustrum` methods of Utils to configure its value.
-	 * @prop {Vec4} resolution Canvas resolution (automatically set by WebGLCanvas).
-	 */
-	/**
-	 * Common uniforms for WebGL. Note that it is the responsibility of the developer to set, configure and use these uniforms (except the ones marked
-	 * as "automatically set by WebGLCanvas"). Thse are provided solely as placeholders for easy access from a known interface.
-	 * @readonly @type {WebGLCanvasUniforms}
-	 */
-	readonly u: WebGLCanvasUniforms;
 	/**
 	 * Underlying HTML5 canvas element.
 	 * @readonly @type {HTMLCanvasElement}
@@ -641,9 +662,9 @@ export declare class WebGLCanvas {
 	 * Creates a new buffer.
 	 * @param {WebGLBufferTarget} target
 	 * @param {WebGLBufferUsage} usage
-	 * @returns {VertexBuffer}
+	 * @returns {Buffer}
 	 */
-	createBuffer(target: WebGLBufferTarget, usage: WebGLBufferUsage): VertexBuffer;
+	createBuffer(target: WebGLBufferTarget, usage: WebGLBufferUsage): Buffer;
 	/**
 	 * Creates a new vertex buffer.
 	 * @param {WebGLBufferUsage} usage
@@ -687,5 +708,15 @@ export declare namespace WebGLCanvas {
 	 */
 	function loadImage(url: string): Promise<HTMLImageElement>;
 }
+declare function setOrtho3D(outputMatrix: Mat4, left: number, right: number, top: number, bottom: number, near: number, far: number): void;
+declare function setPerspective(outputMatrix: Mat4, fieldOfView: any, aspectRatio: any, zNear: any, zFar: any): void;
+declare namespace _default {
+	export { setOrtho3D };
+	export { setPerspective };
+}
+
+export {
+	_default as Utils,
+};
 
 export {};
