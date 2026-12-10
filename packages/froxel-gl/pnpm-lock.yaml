@@ -10,10 +10,6 @@ overrides:
 importers:
 
   .:
-    dependencies:
-      froxel-math:
-        specifier: ^0.0.7
-        version: 0.0.7(asyl@1.0.6)
     devDependencies:
       asyl:
         specifier: ^1.0.6
@@ -21,6 +17,9 @@ importers:
       dts-bundle-generator:
         specifier: ^8.1.2
         version: 8.1.2
+      froxel-math:
+        specifier: ^0.0.8
+        version: 0.0.8(asyl@1.0.6)
       mocha:
         specifier: ^12.0.3
         version: 12.0.3
@@ -733,8 +732,8 @@ packages:
     resolution: {integrity: sha512-afd4O7zpqHeRyg4PfDQsXmlDe2PfdHtJt6Akt8jOWaApLOZk5JXs6VMR29lz03pRe9mpykrRCYIYxaJYcfpncQ==}
     engines: {node: '>=18'}
 
-  froxel-math@0.0.7:
-    resolution: {integrity: sha512-QEodNuteznb8n6bsEboYFgeDWYRe5j+WKUETUoRa1Y4zv6wSmizn+b7t+wPVdwtr7q4FGS0KZP/hbaGCVT9K6w==}
+  froxel-math@0.0.8:
+    resolution: {integrity: sha512-J508VI9JYw/a5aNYyIEOyPusoNt/+QYCAeACpBF2jXib1l/af3kJDN07hM/oLkIQ8wWyhhNzlur2ObJdzCIfEQ==}
     peerDependencies:
       asyl: ^1.0.6
 
@@ -1988,7 +1987,7 @@ snapshots:
 
   find-up-simple@1.0.1: {}
 
-  froxel-math@0.0.7(asyl@1.0.6):
+  froxel-math@0.0.8(asyl@1.0.6):
     dependencies:
       asyl: 1.0.6
 

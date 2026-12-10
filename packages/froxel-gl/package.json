@@ -1,6 +1,6 @@
 {
     "name": "froxel-gl",
-    "version": "0.0.5",
+    "version": "0.0.6",
     "description": "Froxel WebGL Library",
     "type": "module",
     "main": "dist/froxel-gl.m.js",
@@ -35,12 +35,13 @@
     "devDependencies": {
         "asyl": "^1.0.6",
         "dts-bundle-generator": "^8.1.2",
+        "froxel-math": "^0.0.8",
         "mocha": "^12.0.3",
         "parcel": "^2.16.4",
         "shx": "^0.3.4",
         "typescript": "^5.9.3"
     },
-    "dependencies": {
-        "froxel-math": "^0.0.7"
+    "peerDependencies": {
+        "froxel-math": "^0.0.8"
     }
 }
