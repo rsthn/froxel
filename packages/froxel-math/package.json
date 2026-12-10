@@ -1,10 +1,18 @@
 {
     "name": "froxel-math",
-    "version": "0.0.7",
+    "version": "0.0.8",
     "description": "Froxel Math Library",
     "type": "module",
+    "main": "dist/froxel-math.m.js",
     "module": "dist/froxel-math.m.js",
     "types": "dist/froxel-math.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/froxel-math.d.ts",
+            "import": "./dist/froxel-math.m.js",
+            "default": "./dist/froxel-math.m.js"
+        }
+    },
     "scripts": {
         "test": "mocha",
         "tsdoc": "dts-bundle-generator --no-banner --disable-symlinks-following -o dist/froxel-math.d.ts src/main.ts",

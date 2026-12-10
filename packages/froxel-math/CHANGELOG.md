@@ -1,3 +1,11 @@
+# v0.0.8
+
+#### Package
+- Added an `exports` field with a `"."` entry (`types`, `import`, `default`), so `import 'froxel-math'` resolves in Node as well as in bundlers.
+- Added a `main` fallback pointing to the same build.
+
+<br/>
+
 # v0.0.7 - Dec 8 2026
 
 #### Fixes
